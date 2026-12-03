@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MARKET SCULPER</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090909;color:#f4f4f4;font:16px Arial,sans-serif}
+header{padding:22px 18px;border-bottom:1px solid #292929;background:#111}
+h1{margin:0;color:#ff3434;letter-spacing:2px;font-size:24px}header p{margin:7px 0 0;color:#aaa;font-size:13px}
+main{max-width:900px;margin:auto;padding:18px}.notice{border:1px solid #7d2525;background:#211010;color:#ffb9b9;padding:12px;border-radius:10px;font-size:13px}
+.panel{margin-top:16px;background:#141414;border:1px solid #292929;border-radius:12px;padding:17px}
+h2{margin:0 0 14px;font-size:18px}label{display:block;color:#bbb;font-size:13px;margin:12px 0 6px}
+select,button{width:100%;padding:13px;border-radius:8px;border:1px solid #383838;background:#202020;color:white;font-size:15px}
+button{margin-top:16px;background:#c51f2b;border:0;font-weight:bold}button:active{opacity:.8}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.metric{background:#1c1c1c;padding:13px;border-radius:9px}.metric small{display:block;color:#aaa;margin-bottom:7px}.metric strong{font-size:18px}
+#signal{font-size:22px;color:#ff5555}#reason{color:#ccc;line-height:1.5}
+footer{padding:20px;text-align:center;color:#777;font-size:12px}
+@media(min-width:650px){.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.controls label{margin-top:0}}
+</style></head>
+<body>
+<header><h1>MARKET SCULPER</h1><p>Demo market scanner · Black + Red</p></header>
+<main>
+<div class="notice"><b>DEMO ONLY:</b> This dashboard uses synthetic prices. It is not connected to TradingView, MetaTrader 5 or a broker. No trades can be placed.</div>
+<section class="panel">
+<h2>AI-style Indicator Scanner</h2>
+<div class="controls">
+<div><label for="symbol">Market</label><select id="symbol">
+<option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>US30</option><option>BTCUSD</option>
+</select></div>
+<div><label for="timeframe">Timeframe</label><select id="timeframe">
+<option>M15</option><option>H1</option><option>H4</option><option>D1</option>
+</select></div>
+</div>
+<button id="scan">SCAN DEMO MARKET</button>
+<div id="results" hidden>
+<div class="grid">
+<div class="metric"><small>Simulated signal</small><strong id="signal">—</strong></div>
+<div class="metric"><small>Demo trend</small><strong id="trend">—</strong></div>
+<div class="metric"><small>EMA 9</small><strong id="ema9">—</strong></div>
+<div class="metric"><small>EMA 21</small><strong id="ema21">—</strong></div>
+<div class="metric"><small>RSI 14</small><strong id="rsi">—</strong></div>
+<div class="metric"><small>Demo price</small><strong id="price">—</strong></div>
+</div>
+<div class="metric" style="margin-top:10px"><small>Scanner explanation</small><div id="reason">—</div></div>
+</div>
+<p id="status" style="color:#aaa;font-size:13px" aria-live="polite">Ready to scan simulated data.</p>
+</section>
+</main><footer>MARKET SCULPER · Educational prototype · Synthetic data only</footer>
+<script>
+const $=id=>document.getElementById(id);
+$("scan").addEventListener("click",async()=>{
+  $("status").textContent="Scanning demo data…";
+  try{
+    const q=new URLSearchParams({symbol:$("symbol").value,timeframe:$("timeframe").value});
+    const r=await fetch("/api/scan?"+q); if(!r.ok) throw new Error("Server response error");
+    const d=await r.json();
+    $("results").hidden=false;
+    $("signal").textContent=d.signal; $("trend").textContent=d.trend;
+    $("ema9").textContent=d.ema9; $("ema21").textContent=d.ema21;
+    $("rsi").textContent=d.rsi14; $("price").textContent=d.demo_price;
+    $("reason").textContent=d.reason;
+    $("status").textContent="Updated · "+d.data_type;
+  }catch(e){$("status").textContent="Could not scan. Check that the app is running, then try again.";}
+});
+</script></body></html>
